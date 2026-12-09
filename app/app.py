@@ -65,11 +65,14 @@ with st.sidebar:
                 fichas, externo, consulta = wikidata.actualizar_cache(g, grafo.CACHE_WIKIDATA)
             st.session_state["ultima_consulta_wd"] = consulta
             st.session_state["ultimo_externo"] = externo.serialize(format="turtle")
-            st.success(f"Se descargaron {len(fichas)} ítems ({len(externo)} triples) y se guardaron en datos/cache_wikidata.ttl")
+            st.session_state["mensaje_wd"] = (f"Se descargaron {len(fichas)} ítems ({len(externo)} triples) "
+                                              "y se guardaron en datos/cache_wikidata.ttl")
             obtener_grafo.clear()
             st.rerun()
         except wikidata.ErrorWikidata as e:
             st.error(f"{e}\n\nRevisa tu conexión a internet e inténtalo otra vez.")
+    if "mensaje_wd" in st.session_state:
+        st.success(st.session_state["mensaje_wd"])
     if resumen["triples_wikidata"] == 0:
         st.info("Aún no hay datos de Wikidata. Presiona el botón para descargarlos.")
 
