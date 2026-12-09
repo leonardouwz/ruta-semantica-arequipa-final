@@ -1,0 +1,19 @@
+# Título: Recursos con información opcional
+# Propósito: Listar todos los recursos turísticos con su altitud, un servicio cercano y su enlace a Wikidata, solo cuando existan. Muestra qué recursos están completos y cuáles no.
+# Técnicas: SELECT, OPTIONAL, COALESCE, ORDER BY
+PREFIX tur: <https://rutasemantica-aqp.org/ontologia#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+
+SELECT ?nombre
+       (COALESCE(STR(?alt), "—") AS ?altitud)
+       (COALESCE(?servicio, "—") AS ?servicioCercano)
+       (COALESCE(STR(?wd), "sin enlace") AS ?wikidata)
+WHERE {
+  ?recurso a tur:RecursoTuristico ;
+           tur:nombre ?nombre .
+  OPTIONAL { ?recurso tur:altitud ?alt . }
+  OPTIONAL { ?s tur:cercaDe ?recurso ; tur:nombre ?servicio . }
+  OPTIONAL { ?recurso owl:sameAs ?wd .
+             FILTER (STRSTARTS(STR(?wd), "http://www.wikidata.org/entity/")) }
+}
+ORDER BY ?nombre

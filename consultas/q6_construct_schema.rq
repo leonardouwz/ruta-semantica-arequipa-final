@@ -1,0 +1,23 @@
+# Título: Exportar los recursos al vocabulario schema.org
+# Propósito: Generar un grafo NUEVO con los recursos descritos con schema.org (aplicando la alineación de esquemas), para que otros sistemas lo entiendan. No modifica el grafo original.
+# Técnicas: CONSTRUCT, OPTIONAL
+PREFIX tur:    <https://rutasemantica-aqp.org/ontologia#>
+PREFIX schema: <https://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+
+CONSTRUCT {
+  ?recurso a schema:TouristAttraction ;
+           schema:name ?nombre ;
+           schema:geo [ a schema:GeoCoordinates ;
+                        schema:latitude ?lat ;
+                        schema:longitude ?lon ] ;
+           schema:sameAs ?wd .
+}
+WHERE {
+  ?recurso a tur:RecursoTuristico ;
+           tur:nombre ?nombre ;
+           tur:latitud ?lat ;
+           tur:longitud ?lon .
+  OPTIONAL { ?recurso owl:sameAs ?wd .
+             FILTER (STRSTARTS(STR(?wd), "http://www.wikidata.org/entity/")) }
+}

@@ -1,0 +1,5 @@
+rdflib>=7.0
+owlrl>=6.0
+requests>=2.31
+pandas>=2.0
+streamlit>=1.35

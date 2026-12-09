@@ -1,0 +1,17 @@
+# Título: Costo total de entradas por ruta
+# Propósito: Calcular cuánto se paga en entradas al hacer cada ruta y cuántos recursos incluye. Ayuda al turista a elegir según su presupuesto.
+# Técnicas: SELECT, GROUP BY, SUM, COUNT, GROUP_CONCAT
+PREFIX tur: <https://rutasemantica-aqp.org/ontologia#>
+
+SELECT ?ruta ?dias (COUNT(?recurso) AS ?recursos) (SUM(?costo) AS ?costoTotal)
+       (GROUP_CONCAT(?nombre; separator=", ") AS ?recorrido)
+WHERE {
+  ?r a tur:RutaTuristica ;
+     tur:nombre ?ruta ;
+     tur:duracionDias ?dias ;
+     tur:incluyeRecurso ?recurso .
+  ?recurso tur:nombre ?nombre ;
+           tur:costoEntrada ?costo .
+}
+GROUP BY ?ruta ?dias
+ORDER BY ?costoTotal

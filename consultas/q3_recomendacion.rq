@@ -1,0 +1,15 @@
+# Título: Recomendación según los intereses del turista
+# Propósito: Ordenar los recursos por cuántos intereses comparten con el perfil del turista. Es la función de recomendación de la aplicación.
+# Técnicas: SELECT, GROUP BY, COUNT, GROUP_CONCAT, ORDER BY DESC
+PREFIX tur: <https://rutasemantica-aqp.org/ontologia#>
+
+SELECT ?nombre (COUNT(DISTINCT ?interes) AS ?coincidencias)
+       (GROUP_CONCAT(DISTINCT ?nombreInteres; separator=", ") AS ?intereses)
+WHERE {
+  tur:TuristaEjemplo tur:tieneInteres ?interes .
+  ?recurso tur:relacionadoCon ?interes ;
+           tur:nombre ?nombre .
+  ?interes tur:nombre ?nombreInteres .
+}
+GROUP BY ?nombre
+ORDER BY DESC(?coincidencias) ?nombre

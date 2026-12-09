@@ -1,0 +1,19 @@
+# Título: Estadísticas por provincia y categoría
+# Propósito: Resumir cuántos recursos hay por provincia y categoría, y su costo promedio, mínimo y máximo.
+# Técnicas: SELECT, GROUP BY, COUNT, AVG, MIN, MAX
+PREFIX tur:  <https://rutasemantica-aqp.org/ontologia#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?provincia ?categoria (COUNT(?recurso) AS ?recursos)
+       (ROUND(AVG(?costo) * 100) / 100 AS ?costoPromedio)
+       (MIN(?costo) AS ?costoMinimo) (MAX(?costo) AS ?costoMaximo)
+WHERE {
+  VALUES ?tipo { tur:SitioNatural tur:ManifestacionCultural tur:AcontecimientoProgramado }
+  ?recurso a ?tipo ;
+           tur:costoEntrada ?costo ;
+           tur:ubicadoEn/tur:perteneceA ?p .
+  ?p tur:nombre ?provincia .
+  ?tipo rdfs:label ?categoria .
+}
+GROUP BY ?provincia ?categoria
+ORDER BY ?provincia DESC(?recursos)

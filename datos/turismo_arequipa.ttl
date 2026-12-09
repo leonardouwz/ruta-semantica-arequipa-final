@@ -1,0 +1,359 @@
+@prefix :     <https://rutasemantica-aqp.org/ontologia#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# =====================================================================
+#  Ruta Semántica Arequipa - Ontología y datos (versión final)
+#  Los valores numéricos (costos, precios, coordenadas) son datos
+#  referenciales de prueba y se validarán antes de la versión final.
+# =====================================================================
+
+<https://rutasemantica-aqp.org/ontologia> a owl:Ontology ;
+    rdfs:label "Ontología de turismo de la región Arequipa"@es ;
+    rdfs:comment "Proyecto final del curso Web Semántica y Ontologías - Universidad La Salle"@es .
+
+# ---------------------------------------------------------------------
+#  CLASES
+# ---------------------------------------------------------------------
+:RecursoTuristico a owl:Class ;
+    rdfs:label "Recurso turístico"@es ;
+    rdfs:comment "Lugar o evento con interés turístico (clasificación basada en el Inventario Nacional del MINCETUR)."@es ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :ubicadoEn ; owl:someValuesFrom :Distrito ] .
+
+:SitioNatural a owl:Class ;
+    rdfs:label "Sitio natural"@es ;
+    rdfs:subClassOf :RecursoTuristico .
+
+:ManifestacionCultural a owl:Class ;
+    rdfs:label "Manifestación cultural"@es ;
+    rdfs:subClassOf :RecursoTuristico .
+
+:AcontecimientoProgramado a owl:Class ;
+    rdfs:label "Acontecimiento programado"@es ;
+    rdfs:subClassOf :RecursoTuristico .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :SitioNatural :ManifestacionCultural :AcontecimientoProgramado ) .
+
+:Distrito a owl:Class ;
+    rdfs:label "Distrito"@es ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :perteneceA ;
+                      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Provincia ] .
+
+:Provincia a owl:Class ;
+    rdfs:label "Provincia"@es .
+
+:Actividad a owl:Class ;
+    rdfs:label "Actividad"@es .
+
+:ServicioTuristico a owl:Class ;
+    rdfs:label "Servicio turístico"@es .
+
+:Alojamiento a owl:Class ;
+    rdfs:label "Alojamiento"@es ;
+    rdfs:subClassOf :ServicioTuristico ;
+    owl:disjointWith :Restaurante .
+
+:Restaurante a owl:Class ;
+    rdfs:label "Restaurante"@es ;
+    rdfs:subClassOf :ServicioTuristico .
+
+:RutaTuristica a owl:Class ;
+    rdfs:label "Ruta turística"@es ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :incluyeRecurso ;
+                      owl:minQualifiedCardinality "2"^^xsd:nonNegativeInteger ; owl:onClass :RecursoTuristico ] .
+
+:Interes a owl:Class ;
+    rdfs:label "Interés"@es .
+
+:Turista a owl:Class ;
+    rdfs:label "Turista"@es .
+
+# Clase definida: la llena el razonador (no se asigna a mano)
+:RecursoDeAventura a owl:Class ;
+    rdfs:label "Recurso de aventura"@es ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:intersectionOf ( :RecursoTuristico
+                             [ a owl:Restriction ; owl:onProperty :relacionadoCon ; owl:hasValue :Aventura ] ) ] .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :RecursoTuristico :Distrito :Provincia :Actividad :ServicioTuristico
+                  :RutaTuristica :Interes :Turista ) .
+
+# ---------------------------------------------------------------------
+#  PROPIEDADES DE OBJETO
+# ---------------------------------------------------------------------
+:ubicadoEn a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "ubicado en"@es ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :RecursoTuristico :ServicioTuristico ) ] ;
+    rdfs:range :Distrito .
+
+:perteneceA a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "pertenece a"@es ;
+    rdfs:domain :Distrito ;
+    rdfs:range :Provincia .
+
+:permiteActividad a owl:ObjectProperty ;
+    rdfs:label "permite actividad"@es ;
+    rdfs:domain :RecursoTuristico ;
+    rdfs:range :Actividad .
+
+:incluyeRecurso a owl:ObjectProperty ;
+    rdfs:label "incluye recurso"@es ;
+    rdfs:domain :RutaTuristica ;
+    rdfs:range :RecursoTuristico .
+
+:cercaDe a owl:ObjectProperty ;
+    rdfs:label "cerca de"@es ;
+    rdfs:domain :ServicioTuristico ;
+    rdfs:range :RecursoTuristico .
+
+:relacionadoCon a owl:ObjectProperty ;
+    rdfs:label "relacionado con"@es ;
+    rdfs:domain :RecursoTuristico ;
+    rdfs:range :Interes .
+
+:tieneInteres a owl:ObjectProperty ;
+    rdfs:label "tiene interés"@es ;
+    rdfs:domain :Turista ;
+    rdfs:range :Interes .
+
+# ---------------------------------------------------------------------
+#  PROPIEDADES DE DATOS
+# ---------------------------------------------------------------------
+:nombre a owl:DatatypeProperty ;
+    rdfs:label "nombre"@es ;
+    rdfs:range xsd:string .
+
+:descripcion a owl:DatatypeProperty ;
+    rdfs:label "descripción"@es ;
+    rdfs:domain :RecursoTuristico ;
+    rdfs:range xsd:string .
+
+:jerarquia a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "jerarquía (1 a 4, según MINCETUR)"@es ;
+    rdfs:domain :RecursoTuristico ;
+    rdfs:range xsd:integer .
+
+:costoEntrada a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "costo de entrada (S/)"@es ;
+    rdfs:domain :RecursoTuristico ;
+    rdfs:range xsd:decimal .
+
+:latitud a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "latitud"@es ;
+    rdfs:range xsd:decimal .
+
+:longitud a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "longitud"@es ;
+    rdfs:range xsd:decimal .
+
+:altitud a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "altitud (m s. n. m.)"@es ;
+    rdfs:domain :SitioNatural ;
+    rdfs:range xsd:integer .
+
+:esPatrimonio a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "es patrimonio"@es ;
+    rdfs:domain :ManifestacionCultural ;
+    rdfs:range xsd:boolean .
+
+:fechaInicio a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "fecha de inicio"@es ;
+    rdfs:domain :AcontecimientoProgramado ;
+    rdfs:range xsd:dateTime .
+
+:precioPromedio a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "precio promedio (S/)"@es ;
+    rdfs:domain :ServicioTuristico ;
+    rdfs:range xsd:decimal .
+
+:duracionDias a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "duración en días"@es ;
+    rdfs:domain :RutaTuristica ;
+    rdfs:range xsd:integer .
+
+# =====================================================================
+#  INDIVIDUOS
+# =====================================================================
+
+# --- Provincias y distritos ---
+:ProvArequipa a :Provincia ; :nombre "Arequipa" .
+:ProvCaylloma a :Provincia ; :nombre "Caylloma" .
+
+:CercadoArequipa a :Distrito ; :nombre "Arequipa (Cercado)" ; :perteneceA :ProvArequipa .
+:Yanahuara       a :Distrito ; :nombre "Yanahuara"          ; :perteneceA :ProvArequipa .
+:Sabandia        a :Distrito ; :nombre "Sabandía"           ; :perteneceA :ProvArequipa .
+:Chivay          a :Distrito ; :nombre "Chivay"             ; :perteneceA :ProvCaylloma .
+:Cabanaconde     a :Distrito ; :nombre "Cabanaconde"        ; :perteneceA :ProvCaylloma .
+
+[] a owl:AllDifferent ; owl:distinctMembers ( :CercadoArequipa :Yanahuara :Sabandia :Chivay :Cabanaconde ) .
+[] a owl:AllDifferent ; owl:distinctMembers ( :ProvArequipa :ProvCaylloma ) .
+
+# --- Actividades e intereses ---
+:VisitaGuiada          a :Actividad ; :nombre "Visita guiada" .
+:Trekking              a :Actividad ; :nombre "Trekking" .
+:ObservacionDeCondores a :Actividad ; :nombre "Observación de cóndores" .
+:Andinismo             a :Actividad ; :nombre "Andinismo" .
+:Fotografia            a :Actividad ; :nombre "Fotografía" .
+:BanoTermal            a :Actividad ; :nombre "Baño termal" .
+
+:Historia     a :Interes ; :nombre "Historia" .
+:Arquitectura a :Interes ; :nombre "Arquitectura" .
+:Naturaleza   a :Interes ; :nombre "Naturaleza" .
+:Aventura     a :Interes ; :nombre "Aventura" .
+:Gastronomia  a :Interes ; :nombre "Gastronomía" .
+
+[] a owl:AllDifferent ; owl:distinctMembers ( :Historia :Arquitectura :Naturaleza :Aventura :Gastronomia ) .
+
+# --- Recursos turísticos ---
+:PlazaDeArmasArequipa a :ManifestacionCultural ;
+    :nombre "Plaza de Armas de Arequipa" ;
+    :descripcion "Plaza principal del Centro Histórico, rodeada de portales de sillar y la Catedral." ;
+    :jerarquia 3 ; :costoEntrada 0.00 ; :esPatrimonio true ;
+    :latitud -16.3989 ; :longitud -71.5370 ;
+    :ubicadoEn :CercadoArequipa ;
+    :permiteActividad :VisitaGuiada , :Fotografia ;
+    :relacionadoCon :Historia , :Arquitectura .
+
+:CatedralArequipa a :ManifestacionCultural ;
+    :nombre "Catedral de Arequipa" ;
+    :descripcion "Templo de sillar que ocupa todo un lado de la Plaza de Armas." ;
+    :jerarquia 3 ; :costoEntrada 10.00 ; :esPatrimonio true ;
+    :latitud -16.3984 ; :longitud -71.5366 ;
+    :ubicadoEn :CercadoArequipa ;
+    :permiteActividad :VisitaGuiada ;
+    :relacionadoCon :Historia , :Arquitectura .
+
+:MonasterioSantaCatalina a :ManifestacionCultural ;
+    :nombre "Monasterio de Santa Catalina" ;
+    :descripcion "Conjunto religioso colonial con calles, claustros y celdas de sillar." ;
+    :jerarquia 4 ; :costoEntrada 40.00 ; :esPatrimonio true ;
+    :latitud -16.3955 ; :longitud -71.5366 ;
+    :ubicadoEn :CercadoArequipa ;
+    :permiteActividad :VisitaGuiada , :Fotografia ;
+    :relacionadoCon :Historia , :Arquitectura .
+
+:IglesiaDeLaCompania a :ManifestacionCultural ;
+    :nombre "Iglesia de la Compañía de Jesús" ;
+    :descripcion "Templo jesuita con portada barroca mestiza tallada en sillar, junto a la Plaza de Armas." ;
+    :jerarquia 3 ; :costoEntrada 0.00 ; :esPatrimonio true ;
+    :latitud -16.3995 ; :longitud -71.5364 ;
+    :ubicadoEn :CercadoArequipa ;
+    :permiteActividad :VisitaGuiada , :Fotografia ;
+    :relacionadoCon :Historia , :Arquitectura .
+
+:MiradorYanahuara a :ManifestacionCultural ;
+    :nombre "Mirador de Yanahuara" ;
+    :descripcion "Mirador con arcos de sillar y vista a los volcanes Misti, Chachani y Pichu Pichu." ;
+    :jerarquia 2 ; :costoEntrada 0.00 ; :esPatrimonio false ;
+    :latitud -16.3876 ; :longitud -71.5421 ;
+    :ubicadoEn :Yanahuara ;
+    :permiteActividad :Fotografia ;
+    :relacionadoCon :Arquitectura .
+
+:MolinoSabandia a :ManifestacionCultural ;
+    :nombre "Molino de Sabandía" ;
+    :descripcion "Molino colonial de piedra en la campiña arequipeña." ;
+    :jerarquia 2 ; :costoEntrada 10.00 ; :esPatrimonio false ;
+    :latitud -16.4565 ; :longitud -71.4970 ;
+    :ubicadoEn :Sabandia ;
+    :permiteActividad :VisitaGuiada , :Fotografia ;
+    :relacionadoCon :Historia , :Gastronomia .
+
+:CanonDelColca a :SitioNatural ;
+    :nombre "Cañón del Colca" ;
+    :descripcion "Cañón del río Colca, uno de los más profundos del mundo, con andenes preincas." ;
+    :jerarquia 4 ; :costoEntrada 70.00 ; :altitud 3300 ;
+    :latitud -15.6646 ; :longitud -72.1766 ;
+    :ubicadoEn :Cabanaconde ;
+    :permiteActividad :Trekking , :Fotografia ;
+    :relacionadoCon :Naturaleza , :Aventura .
+
+:CruzDelCondor a :SitioNatural ;
+    :nombre "Mirador Cruz del Cóndor" ;
+    :descripcion "Mirador natural sobre el cañón del Colca, conocido por el vuelo de los cóndores por la mañana. El acceso está incluido en el boleto turístico del Colca." ;
+    :jerarquia 4 ; :costoEntrada 0.00 ; :altitud 3700 ;
+    :latitud -15.6125 ; :longitud -71.9036 ;
+    :ubicadoEn :Cabanaconde ;
+    :permiteActividad :ObservacionDeCondores , :Fotografia ;
+    :relacionadoCon :Naturaleza .
+
+:BanosLaCalera a :SitioNatural ;
+    :nombre "Baños termales La Calera" ;
+    :descripcion "Aguas termales en las afueras de Chivay, en el valle del Colca." ;
+    :jerarquia 2 ; :costoEntrada 15.00 ; :altitud 3600 ;
+    :latitud -15.6283 ; :longitud -71.5876 ;
+    :ubicadoEn :Chivay ;
+    :permiteActividad :BanoTermal ;
+    :relacionadoCon :Naturaleza .
+
+:VolcanMisti a :SitioNatural ;
+    :nombre "Volcán Misti" ;
+    :descripcion "Volcán emblemático de la ciudad de Arequipa." ;
+    :jerarquia 3 ; :costoEntrada 0.00 ; :altitud 5822 ;
+    :latitud -16.2944 ; :longitud -71.4091 ;
+    :ubicadoEn :CercadoArequipa ;
+    :permiteActividad :Andinismo , :Trekking ;
+    :relacionadoCon :Naturaleza , :Aventura .
+
+:AniversarioArequipa a :AcontecimientoProgramado ;
+    :nombre "Aniversario de Arequipa" ;
+    :descripcion "Celebración por la fundación española de la ciudad, con corso y feria." ;
+    :jerarquia 3 ; :costoEntrada 0.00 ;
+    :fechaInicio "2027-08-15T00:00:00"^^xsd:dateTime ;
+    :ubicadoEn :CercadoArequipa ;
+    :relacionadoCon :Historia , :Gastronomia .
+
+[] a owl:AllDifferent ; owl:distinctMembers ( :PlazaDeArmasArequipa :CatedralArequipa :MonasterioSantaCatalina
+    :MiradorYanahuara :MolinoSabandia :CanonDelColca :VolcanMisti :AniversarioArequipa
+    :IglesiaDeLaCompania :CruzDelCondor :BanosLaCalera ) .
+
+# --- Servicios turísticos (nombres genéricos de prueba) ---
+:HostalCentroHistorico a :Alojamiento ;
+    :nombre "Hostal Centro Histórico (dato de prueba)" ;
+    :precioPromedio 120.00 ;
+    :latitud -16.3970 ; :longitud -71.5375 ;
+    :ubicadoEn :CercadoArequipa ;
+    :cercaDe :PlazaDeArmasArequipa , :MonasterioSantaCatalina , :CatedralArequipa .
+
+:PicanteriaTradicional a :Restaurante ;
+    :nombre "Picantería Tradicional (dato de prueba)" ;
+    :precioPromedio 45.00 ;
+    :ubicadoEn :Yanahuara ;
+    :cercaDe :MiradorYanahuara , :MolinoSabandia .
+
+:HospedajeCabanaconde a :Alojamiento ;
+    :nombre "Hospedaje Cabanaconde (dato de prueba)" ;
+    :precioPromedio 80.00 ;
+    :ubicadoEn :Cabanaconde ;
+    :cercaDe :CanonDelColca , :CruzDelCondor .
+
+:RestauranteChivay a :Restaurante ;
+    :nombre "Restaurante Valle del Colca (dato de prueba)" ;
+    :precioPromedio 35.00 ;
+    :ubicadoEn :Chivay ;
+    :cercaDe :BanosLaCalera .
+
+# --- Rutas ---
+:RutaCentroHistorico a :RutaTuristica ;
+    :nombre "Ruta Centro Histórico" ;
+    :duracionDias 1 ;
+    :incluyeRecurso :PlazaDeArmasArequipa , :CatedralArequipa , :IglesiaDeLaCompania , :MonasterioSantaCatalina , :MiradorYanahuara .
+
+:RutaValleDelColca a :RutaTuristica ;
+    :nombre "Ruta Valle del Colca" ;
+    :duracionDias 2 ;
+    :incluyeRecurso :BanosLaCalera , :CruzDelCondor , :CanonDelColca .
+
+:RutaNaturalezaYAventura a :RutaTuristica ;
+    :nombre "Ruta Naturaleza y Aventura" ;
+    :duracionDias 3 ;
+    :incluyeRecurso :CanonDelColca , :VolcanMisti .
+
+# --- Turista (solo perfil de intereses) ---
+:TuristaEjemplo a :Turista ;
+    :nombre "Turista de ejemplo" ;
+    :tieneInteres :Historia , :Arquitectura .

@@ -1,0 +1,37 @@
+@prefix tur:    <https://rutasemantica-aqp.org/ontologia#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix schema: <https://schema.org/> .
+@prefix wd:     <http://www.wikidata.org/entity/> .
+
+# =====================================================================
+#  Vinculación de recursos con Wikidata (fuente externa real)
+#  owl:sameAs solo cuando el ítem de Wikidata es EXACTAMENTE el mismo lugar:
+#  mismo tipo de entidad, misma ubicación administrativa y coordenadas
+#  cercanas. Cada enlace se verificó en wikidata.org y la aplicación vuelve a
+#  comprobar la distancia entre coordenadas al consultar el endpoint.
+# =====================================================================
+
+schema:containedInPlace a owl:ObjectProperty .
+
+# --- Mismo recurso (owl:sameAs) ---
+tur:PlazaDeArmasArequipa    owl:sameAs wd:Q5857151 .    # Plaza de Armas of Arequipa
+tur:CatedralArequipa        owl:sameAs wd:Q2942282 .    # Basilica Cathedral of Arequipa
+tur:MonasterioSantaCatalina owl:sameAs wd:Q1538957 .    # Santa Catalina Monastery (Arequipa)
+tur:VolcanMisti             owl:sameAs wd:Q572865 .     # Misti (stratovolcano)
+tur:CanonDelColca           owl:sameAs wd:Q139678762 .  # Colca Canyon (instancia de "cañón")
+
+# --- Mismo distrito (owl:sameAs) ---
+tur:CercadoArequipa owl:sameAs wd:Q3321924 .            # Arequipa District
+tur:Sabandia        owl:sameAs wd:Q2702905 .            # Sabandía District
+
+# --- Relaciones más débiles: NO son la misma entidad ---
+# El cañón está DENTRO del valle del Colca (Q1107685): no es el mismo lugar.
+tur:CanonDelColca schema:containedInPlace wd:Q1107685 .
+# Recursos que forman parte del Centro Histórico de Arequipa (Patrimonio Mundial, Q8343756).
+tur:PlazaDeArmasArequipa    schema:containedInPlace wd:Q8343756 .
+tur:CatedralArequipa        schema:containedInPlace wd:Q8343756 .
+tur:MonasterioSantaCatalina schema:containedInPlace wd:Q8343756 .
+tur:IglesiaDeLaCompania     schema:containedInPlace wd:Q8343756 .
+# El mirador no tiene ítem propio; solo se relaciona con la Zona Monumental de Yanahuara.
+tur:MiradorYanahuara rdfs:seeAlso wd:Q16651252 .

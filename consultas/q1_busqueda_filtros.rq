@@ -1,0 +1,19 @@
+# Título: Búsqueda de recursos con filtros
+# Propósito: Encontrar recursos turísticos de una provincia con un costo máximo, mostrando su categoría y distrito. Es la base del buscador de la aplicación.
+# Técnicas: SELECT, VALUES, ruta de propiedades (ubicadoEn/perteneceA), FILTER, ORDER BY
+PREFIX tur:  <https://rutasemantica-aqp.org/ontologia#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?nombre ?categoria ?distrito ?costo
+WHERE {
+  VALUES ?tipo { tur:SitioNatural tur:ManifestacionCultural tur:AcontecimientoProgramado }
+  ?recurso a ?tipo ;
+           tur:nombre ?nombre ;
+           tur:costoEntrada ?costo ;
+           tur:ubicadoEn ?d .
+  ?d tur:nombre ?distrito ;
+     tur:perteneceA tur:ProvArequipa .
+  ?tipo rdfs:label ?categoria .
+  FILTER (?costo <= 20)
+}
+ORDER BY ?costo ?nombre

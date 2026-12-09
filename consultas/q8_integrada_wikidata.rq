@@ -1,0 +1,27 @@
+# Título: Datos propios + datos de Wikidata (consulta integrada)
+# Propósito: Unir cada recurso con su ítem de Wikidata mediante owl:sameAs y mostrar juntos los datos propios (altitud, jerarquía) y los externos (elevación, imagen, patrimonio, artículo). Requiere haber descargado los datos de Wikidata desde la aplicación.
+# Técnicas: SELECT, owl:sameAs, OPTIONAL, GROUP_CONCAT
+PREFIX tur:    <https://rutasemantica-aqp.org/ontologia#>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX schema: <https://schema.org/>
+PREFIX wdt:    <http://www.wikidata.org/prop/direct/>
+
+SELECT ?nombre ?wd ?nombreWikidata
+       (COALESCE(STR(?altPropia), "—") AS ?altitudPropia)
+       (COALESCE(STR(?elevacion), "—") AS ?elevacionWikidata)
+       (SAMPLE(?patrimonio) AS ?patrimonioWikidata)
+       (SAMPLE(?img) AS ?imagen) (SAMPLE(?art) AS ?articulo)
+WHERE {
+  ?recurso a tur:RecursoTuristico ;
+           tur:nombre ?nombre ;
+           owl:sameAs ?wd .
+  ?wd rdfs:label ?nombreWikidata .
+  OPTIONAL { ?recurso tur:altitud ?altPropia . }
+  OPTIONAL { ?wd wdt:P2044 ?elevacion . }
+  OPTIONAL { ?wd wdt:P1435 ?h . ?h rdfs:label ?patrimonio . }
+  OPTIONAL { ?wd wdt:P18 ?img . }
+  OPTIONAL { ?art schema:about ?wd . }
+}
+GROUP BY ?nombre ?wd ?nombreWikidata ?altPropia ?elevacion
+ORDER BY ?nombre

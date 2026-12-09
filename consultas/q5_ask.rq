@@ -1,0 +1,11 @@
+# Título: ¿Existe un recurso de naturaleza gratuito en la provincia de Arequipa?
+# Propósito: Comprobar rápidamente si el turista puede visitar un lugar de naturaleza sin pagar entrada cerca de la ciudad.
+# Técnicas: ASK, ruta de propiedades, FILTER
+PREFIX tur: <https://rutasemantica-aqp.org/ontologia#>
+
+ASK {
+  ?recurso tur:relacionadoCon tur:Naturaleza ;
+           tur:costoEntrada ?costo ;
+           tur:ubicadoEn/tur:perteneceA tur:ProvArequipa .
+  FILTER (?costo = 0)
+}

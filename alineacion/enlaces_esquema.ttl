@@ -1,0 +1,28 @@
+@prefix tur:    <https://rutasemantica-aqp.org/ontologia#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix schema: <https://schema.org/> .
+
+# =====================================================================
+#  Alineación de esquemas con schema.org
+#  equivalentClass / equivalentProperty: solo cuando el significado es el mismo.
+#  rdfs:subClassOf: cuando el concepto externo es más amplio que el nuestro.
+#  (Justificación de cada correspondencia en el informe, sección 9.)
+# =====================================================================
+
+# --- Clases equivalentes ---
+tur:Alojamiento   owl:equivalentClass schema:LodgingBusiness .
+tur:Restaurante   owl:equivalentClass schema:Restaurant .
+tur:RutaTuristica owl:equivalentClass schema:TouristTrip .
+
+# --- Clases más específicas que las de schema.org (NO equivalentes) ---
+tur:RecursoTuristico         rdfs:subClassOf schema:TouristAttraction .
+tur:AcontecimientoProgramado rdfs:subClassOf schema:Event .
+tur:Distrito                 rdfs:subClassOf schema:AdministrativeArea .
+tur:Provincia                rdfs:subClassOf schema:AdministrativeArea .
+
+# --- Propiedades equivalentes ---
+tur:nombre      owl:equivalentProperty schema:name .
+tur:descripcion owl:equivalentProperty schema:description .
+tur:latitud     owl:equivalentProperty schema:latitude .
+tur:longitud    owl:equivalentProperty schema:longitude .
